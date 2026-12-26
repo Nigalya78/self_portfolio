@@ -1,24 +1,29 @@
 import Image from "next/image";
-import ChatToOrder from "@/components/ChatToOrder";
-import { education, experience, profile, projects, recognition, skills, type Project } from "@/data/site";
+import { education, experience, highlights, profile, projects, recognition, skills, type Project } from "@/data/site";
 
-function ProjectText({ p }: { p: Project }) {
+const external = { target: "_blank", rel: "noopener noreferrer" };
+
+function ProjectEntry({ p }: { p: Project }) {
   return (
-    <div className="project-text">
-      <h3>{p.name}</h3>
-      <p className="kind">{p.kind}, {p.date}</p>
+    <article className="entry">
+      <div className="entry-head">
+        <h3>{p.name}</h3>
+        <span className="date">{p.date}</span>
+      </div>
+      <p className="sub">{p.kind}</p>
       <p>{p.summary}</p>
-      {p.points.length > 0 && <ul>{p.points.map((x) => <li key={x}>{x}</li>)}</ul>}
-      <p className="stack">Built with {p.stack.join(", ")}</p>
-      {p.link && <a className="text-link" href={p.link.href} target="_blank" rel="noopener noreferrer">{p.link.label}</a>}
-    </div>
+      {p.points.length > 0 && <ul className="points">{p.points.map((x) => <li key={x}>{x}</li>)}</ul>}
+      <p className="stack">{p.stack.join(" · ")}</p>
+      {p.link && <a className="link" href={p.link.href} {...external}>{p.link.label} <span aria-hidden="true">↗</span></a>}
+      {p.image && (
+        <Image className="shot" src={p.image.src} alt={p.image.alt} width={p.image.width} height={p.image.height}
+          sizes="(max-width: 760px) 100vw, 720px" />
+      )}
+    </article>
   );
 }
 
 export default function Home() {
-  const shown = projects.filter((p) => p.image);
-  const others = projects.filter((p) => !p.image);
-
   return (
     <>
       <a className="skip" href="#main">Skip to content</a>
@@ -32,81 +37,68 @@ export default function Home() {
         </nav>
       </header>
 
-      <main id="main">
-        <div className="hero wrap">
-          <div>
-            <h1>{profile.headline}</h1>
-            <p className="intro">{profile.intro}</p>
-            <div className="actions">
-              <a className="button" href={profile.resume} download>Download resume</a>
-              <a className="button quiet" href="#projects">See projects</a>
-            </div>
-          </div>
-          <ChatToOrder />
+      <main id="main" className="wrap">
+        <div className="intro">
+          <p className="sub">{profile.seeking}</p>
+          <h1>{profile.headline}</h1>
+          <p className="lead">{profile.intro}</p>
+          <p className="links">
+            <a href={profile.resume} download>Resume</a>
+            {profile.links.map((l) => <a key={l.label} href={l.href} {...external}>{l.label}</a>)}
+          </p>
+          <ul className="facts" aria-label="Highlights">
+            {highlights.map((h) => <li key={h.label}><strong>{h.value}</strong><span>{h.label}</span></li>)}
+          </ul>
         </div>
 
-        <section id="projects" className="wrap block">
+        <section id="projects">
           <h2>Projects</h2>
-          {shown.map((p, i) => (
-            <article key={p.name} className="project">
-              <ProjectText p={p} />
-              <Image src={p.image!.src} alt={p.image!.alt} width={p.image!.width} height={p.image!.height}
-                sizes="(max-width: 860px) 100vw, 640px" priority={i === 0} />
-            </article>
-          ))}
-          <div className="others">
-            {others.map((p) => <article key={p.name}><ProjectText p={p} /></article>)}
-          </div>
+          {projects.map((p) => <ProjectEntry key={p.name} p={p} />)}
         </section>
 
-        <section id="experience" className="band">
-          <div className="wrap split">
-            <h2>Experience</h2>
-            <div>
+        <section id="experience">
+          <h2>Experience</h2>
+          <article className="entry">
+            <div className="entry-head">
               <h3>{experience.role}</h3>
-              <p className="kind">{experience.company}, {experience.date}</p>
-              <ul>{experience.points.map((x) => <li key={x}>{x}</li>)}</ul>
+              <span className="date">{experience.date}</span>
             </div>
-          </div>
+            <p className="sub">{experience.company}</p>
+            <ul className="points">{experience.points.map((x) => <li key={x}>{x}</li>)}</ul>
+          </article>
         </section>
 
-        <section id="skills" className="wrap split block">
+        <section id="skills">
           <h2>Skills</h2>
-          <dl className="skills">
+          <dl className="rows">
             {skills.map((s) => <div key={s.group}><dt>{s.group}</dt><dd>{s.items}</dd></div>)}
           </dl>
         </section>
 
-        <section id="education" className="wrap split block">
+        <section id="education">
           <h2>Education</h2>
-          <ul className="records">
+          <dl className="rows">
             {education.map((e) => (
-              <li key={e.title}><strong>{e.title}</strong><span>{e.place}</span><span>{e.date}, {e.note}</span></li>
+              <div key={e.title}><dt>{e.date}</dt><dd><strong>{e.title}</strong><span>{e.place}, {e.note}</span></dd></div>
             ))}
-          </ul>
+          </dl>
         </section>
 
-        <section id="recognition" className="wrap split block">
+        <section id="recognition">
           <h2>Awards and certificates</h2>
-          <ul className="records">
+          <ul className="list">
             {recognition.map((r) => <li key={r.title}><strong>{r.title}</strong><span>{r.place}</span></li>)}
           </ul>
         </section>
       </main>
 
-      <footer id="contact">
-        <div className="wrap">
-          <h2>Looking for a software development intern?</h2>
-          <p>Email or call me. I’m based in {profile.location}.</p>
-          <p className="reach">
-            <a href={`mailto:${profile.email}`}>{profile.email}</a>
-            <a href={profile.phoneHref}>{profile.phone}</a>
-          </p>
-          <p className="social">
-            {profile.links.map((l) => <a key={l.label} href={l.href} target="_blank" rel="noopener noreferrer">{l.label}</a>)}
-            <a href={profile.resume} download>Resume (PDF)</a>
-          </p>
-        </div>
+      <footer id="contact" className="wrap">
+        <h2>Contact</h2>
+        <p>I’m looking for a software development internship. I’m based in {profile.location}.</p>
+        <p className="links">
+          <a href={`mailto:${profile.email}`}>{profile.email}</a>
+          <a href={profile.phoneHref}>{profile.phone}</a>
+        </p>
       </footer>
     </>
   );

@@ -6,6 +6,7 @@ export const profile = {
   intro:
     "AI and Data Science student in Coimbatore, working in Java, Python and TypeScript. My projects include a jewellery stock system in active use and two live client websites.",
   location: "Coimbatore, Tamil Nadu, India",
+  seeking: "Pre-final year. Open to software development internships.",
   phone: "+91 98422 99978",
   phoneHref: "tel:+919842299978",
   email: "nigalya1414@gmail.com",
@@ -16,6 +17,14 @@ export const profile = {
     { label: "LeetCode", href: "https://leetcode.com/u/Nigalya_V/" },
   ],
 };
+
+// The numbers a recruiter sees first. Keep them in step with the sections below.
+export const highlights = [
+  { value: "8.48", label: "CGPA, B.Tech AI and Data Science" },
+  { value: "277", label: "LeetCode problems solved" },
+  { value: "2", label: "live client websites, built with a teammate" },
+  { value: "1st", label: "place, inter-collegiate Vibe Coding Competition" },
+];
 
 export type Project = {
   name: string;
